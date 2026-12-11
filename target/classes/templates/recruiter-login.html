@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Recruiter Login — PlaceAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container" style="max-width: 420px; margin-top: 4rem;">
+    <div class="card role-card">
+        <div class="role-icon purple">P</div>
+        <h4>PlaceAI</h4>
+        <p class="subtitle">Manage your job postings and candidates</p>
+        <p th:if="${message}" class="alert alert-success" th:text="${message}"></p>
+        <p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
+        <form method="post" action="/recruiter/login">
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-purple w-100">Login</button>
+        </form>
+        <p class="mt-3 text-center text-secondary">No account? <a href="/recruiter/register">Register here</a></p>
+        <p class="text-center"><a href="/">&larr; Back to home</a></p>
+        <p class="text-muted small text-center mt-2">hr@technova.com / password</p>
+    </div>
+</div>
+</body>
+</html>
