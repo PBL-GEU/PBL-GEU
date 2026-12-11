@@ -17,12 +17,6 @@ plain keyword search or manual shortlisting.
 | Build tool      | Maven                                            |
 | Security        | BCrypt password hashing (spring-security-crypto) |
 
-Why this stack for an "Advanced Java" course: it demonstrates Servlets/MVC
-concepts (Spring MVC is built on the Servlet API), JDBC via an ORM
-(Hibernate/JPA), dependency injection, annotation-driven configuration, and
-layered architecture (controller → service → repository → entity) — all core
-Advanced Java topics, packaged the way real-world Java backends are built today.
-
 ---
 
 ## 2. How to Run
@@ -77,11 +71,10 @@ updates automatically (`ddl-auto=update`).
 
 ## 4. Database Design (ER Overview)
 
-```
 Student (1) ──< Application >── (1) Job (M) ──── (1) Recruiter
    |                                  |
    └──< student_skills >── Skill ──< job_required_skills >
-```
+
 
 **Tables**
 - `students` (id, full_name, email, password, branch, cgpa, graduation_year, resume_link)
@@ -91,11 +84,7 @@ Student (1) ──< Application >── (1) Job (M) ──── (1) Recruiter
 - `applications` (id, student_id FK, job_id FK, status, match_score, applied_date) — unique on (student_id, job_id)
 - `student_skills` — join table (student_id, skill_id)
 - `job_required_skills` — join table (job_id, skill_id)
-
-This is a standard normalized relational design: many-to-many skill
-relationships are resolved into join tables, and every entity has a single
-clear owner (no duplicated data).
-
+- 
 ---
 
 ## 5. The Matching Algorithm (the core of the project)
@@ -115,20 +104,10 @@ because it produces a *continuous* score, which lets both sides rank options
 rather than getting a binary yes/no — much closer to how a real placement
 cell or recruiter actually evaluates fit.
 
-**Suggested extensions for a stronger report/viva** (not implemented, but
-good talking points):
-- Replace the skill-overlap term with **cosine similarity** over TF-IDF
-  weighted skill vectors, so rarer/more specialized skills count for more.
-- Add a **skill proficiency level** (beginner/intermediate/expert) instead of
-  binary has/doesn't-have.
-- Feed historical placement outcomes into the weights (a simple logistic
-  regression over past `Application` records) instead of hand-tuned constants.
-
 ---
 
 ## 6. Project Structure
 
-```
 src/main/java/com/smartplacement/
   ├── model/        JPA entities (Student, Recruiter, Job, Skill, Application, ApplicationStatus)
   ├── repository/   Spring Data JPA repositories
@@ -140,34 +119,7 @@ src/main/resources/
   ├── templates/    Thymeleaf views
   ├── static/css/   Stylesheet
   └── application.properties
-```
 
----
 
-## 7. Notes on Authentication
 
-For simplicity and to keep the codebase readable for a college project, this
-app uses **manual session-based authentication** (an `HttpSession` attribute
-for role + user id) rather than the full Spring Security filter chain.
-Passwords are still properly hashed with BCrypt — never stored or compared
-as plaintext. If you want to extend this into a more "production-grade"
-submission, swapping in `spring-boot-starter-security` with a custom
-`UserDetailsService` per role is the natural next step.
 
----
-
-## 8. Likely Viva / Report Questions
-
-- **Why a weighted-sum match score instead of a hard filter?** A hard filter
-  (must have all skills) throws away useful signal — a student missing one
-  of five skills is still a much better fit than one missing four. Weighted
-  scoring lets you rank, not just include/exclude.
-- **How would you scale this to thousands of students/jobs?** Move ranking
-  to the database (a SQL query with skill-match counts) or a search index
-  (e.g., Elasticsearch) instead of computing scores in Java for every pair;
-  cache each student's top matches and recompute on profile/job changes.
-- **Why MySQL?** It provides persistent relational storage, and JPA/Hibernate
-  manages database access and schema updates.
-- **How do you prevent duplicate applications?** Enforced twice: application
-  logic in `ApplicationService.apply()` and a DB-level unique constraint on
-  `(student_id, job_id)`.
